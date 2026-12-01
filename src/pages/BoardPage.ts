@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { TaskStatus } from '../utils/validation';
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -23,14 +24,14 @@ export class BoardPage {
   }
 
   /** Column headings include a live count, e.g. "In Progress (1)", so match the status name exactly plus the count. */
-  private columnHeading(status: string): Locator {
+  private columnHeading(status: TaskStatus): Locator {
     return this.board.getByRole('heading', {
       level: 2,
       name: new RegExp(`^${escapeRegExp(status)} \\(\\d+\\)$`),
     });
   }
 
-  private column(status: string): Locator {
+  private column(status: TaskStatus): Locator {
     return this.columnHeading(status).locator('..');
   }
 
@@ -38,7 +39,7 @@ export class BoardPage {
     return scope.getByRole('heading', { level: 3, name: task, exact: true });
   }
 
-  private taskCard(status: string, task: string): Locator {
+  private taskCard(status: TaskStatus, task: string): Locator {
     return this.taskTitles(this.column(status), task).locator('..');
   }
 
@@ -53,7 +54,7 @@ export class BoardPage {
    *   3. the task appears exactly once on the whole board (no duplicate in another column),
    *   4. the card's tags are exactly the expected set (order-independent, no extras).
    */
-  async verifyTask(task: string, status: string, expectedTags: readonly string[]): Promise<void> {
+  async verifyTask(task: string, status: TaskStatus, expectedTags: readonly string[]): Promise<void> {
     await test.step(`Verify "${task}" is in "${status}" with tags [${expectedTags.join(', ')}]`, async () => {
       await expect(this.columnHeading(status), `Column "${status}" should exist on the board`).toBeVisible();
 

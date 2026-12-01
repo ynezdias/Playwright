@@ -42,6 +42,9 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+      # Note: Playwright traces record typed values, including the login password.
+      # Acceptable here because these are public demo credentials from the brief;
+      # with real credentials, restrict artifact access or drop traces for the login step.
       - name: Upload failure diagnostics (traces, screenshots, videos)
         if: ${{ failure() }}
         uses: actions/upload-artifact@v5

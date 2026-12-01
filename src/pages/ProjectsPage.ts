@@ -17,19 +17,12 @@ export class ProjectsPage {
       .filter({ has: this.page.getByRole('heading', { level: 2, name, exact: true }) });
   }
 
-  async listProjects(): Promise<string[]> {
-    await expect(this.sidebar.getByRole('button').first(), 'Project sidebar should be rendered').toBeVisible();
-    return this.sidebar.getByRole('heading', { level: 2 }).allInnerTexts();
-  }
-
   async openProject(name: string): Promise<void> {
     await test.step(`Open project "${name}"`, async () => {
-      const available = await this.listProjects();
-      if (!available.includes(name)) {
-        throw new Error(`Project "${name}" is not in the sidebar. Available projects: ${available.join(', ')}`);
-      }
-      await this.projectButton(name).click();
-      // A project is pre-selected on login, so confirm the header actually reflects the requested one.
+      const button = this.projectButton(name);
+      await expect(button, `Project "${name}" should be listed exactly once in the sidebar`).toHaveCount(1);
+      await button.click();
+      // A project is pre-selected on login, so confirm the header now shows the requested one.
       await expect(this.currentProjectHeading, `Board header should show "${name}"`).toHaveText(name);
     });
   }

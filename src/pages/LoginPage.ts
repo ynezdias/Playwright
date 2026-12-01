@@ -2,17 +2,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Credentials } from '../utils/env';
 
 export class LoginPage {
-  readonly heading: Locator;
-  readonly usernameInput: Locator;
-  readonly passwordInput: Locator;
+  private readonly heading: Locator;
+  private readonly usernameInput: Locator;
+  private readonly passwordInput: Locator;
+  // Public: asserted directly by the negative login test.
   readonly signInButton: Locator;
   readonly errorMessage: Locator;
   readonly logoutButton: Locator;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1, name: 'Project Board Login' });
-    this.usernameInput = page.getByLabel('Username');
-    this.passwordInput = page.getByLabel('Password');
+    this.usernameInput = page.getByLabel('Username', { exact: true });
+    this.passwordInput = page.getByLabel('Password', { exact: true });
     this.signInButton = page.getByRole('button', { name: 'Sign in' });
     this.errorMessage = page.getByText('Invalid username or password');
     this.logoutButton = page.getByRole('button', { name: 'Logout' });

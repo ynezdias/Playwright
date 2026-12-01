@@ -12,8 +12,9 @@ export interface TaskScenario {
 
 const SCENARIO_KEYS = ['id', 'project', 'task', 'status', 'tags'] as const;
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
+/** Non-empty and no leading/trailing whitespace (the UI renders trimmed text). */
+function isCleanString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value === value.trim();
 }
 
 function isTaskStatus(value: unknown): value is TaskStatus {
@@ -34,8 +35,8 @@ function findProblems(entry: unknown, label: string): string[] {
     }
   }
   for (const key of ['id', 'project', 'task'] as const) {
-    if (!isNonEmptyString(record[key])) {
-      problems.push(`${label}: "${key}" must be a non-empty string`);
+    if (!isCleanString(record[key])) {
+      problems.push(`${label}: "${key}" must be a non-empty string with no leading/trailing spaces`);
     }
   }
   if (!isTaskStatus(record.status)) {
@@ -47,8 +48,8 @@ function findProblems(entry: unknown, label: string): string[] {
   const tags = record.tags;
   if (!Array.isArray(tags) || tags.length === 0) {
     problems.push(`${label}: "tags" must be a non-empty array of strings`);
-  } else if (!tags.every(isNonEmptyString)) {
-    problems.push(`${label}: every tag must be a non-empty string`);
+  } else if (!tags.every(isCleanString)) {
+    problems.push(`${label}: every tag must be a non-empty string with no leading/trailing spaces`);
   } else if (new Set(tags).size !== tags.length) {
     problems.push(`${label}: "tags" contains duplicates`);
   }
@@ -66,12 +67,12 @@ export function validateScenarios(input: unknown): TaskScenario[] {
 
   const problems = input.flatMap((entry, index) => {
     const id = (entry as { id?: unknown } | null)?.id;
-    return findProblems(entry, isNonEmptyString(id) ? id : `scenario[${index}]`);
+    return findProblems(entry, isCleanString(id) ? id : `scenario[${index}]`);
   });
 
   const seen = new Set<string>();
   for (const entry of input as Array<{ id?: unknown }>) {
-    if (!isNonEmptyString(entry?.id)) continue;
+    if (!isCleanString(entry?.id)) continue;
     if (seen.has(entry.id)) problems.push(`${entry.id}: duplicate scenario id`);
     seen.add(entry.id);
   }

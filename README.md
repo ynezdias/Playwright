@@ -10,14 +10,14 @@ All six acceptance scenarios live in one JSON file, and a single test definition
 | --- | --- |
 | TypeScript (strict) | Test code, page objects, typed test data |
 | Playwright Test | Browser automation, runner, fixtures, HTML report, traces |
-| Node.js 20+ / npm | Runtime and package management |
+| Node.js 22 / npm | Runtime and package management |
 | dotenv | Loads credentials from a git-ignored `.env` |
 | GitHub Actions | CI: type check, run suite, upload report and diagnostics |
 
 ## Features
 
 - **Data-driven acceptance tests**: `src/data/task-scenarios.json` is the single source of truth.
-- **Test-data validation before any browser starts**: missing or blank fields, duplicate IDs, unknown statuses, bad tag arrays and typo'd field names all fail at collection with one combined error message.
+- **Test-data validation before any browser starts**: missing, blank or space-padded fields, duplicate IDs, unknown statuses, bad tag arrays and typo'd field names all fail at collection with one combined error message.
 - **Page Object Model**: login, project navigation and board checks each live in one class.
 - **Scoped assertions**: the task is looked up inside its expected column, and tags are read only from that task's card.
 - **Login automation** using credentials from environment variables, with a real post-login check.
@@ -136,8 +136,8 @@ Local run (Windows 11, Node 22, Playwright 1.65.1, Chromium):
 
 ```
 npm run typecheck     → no errors
-npm test              → 21 passed (14.2s)
-                         6 acceptance scenarios · 1 negative login · 14 validator tests
+npm test              → 22 passed (9.6s)
+                         6 acceptance scenarios · 1 negative login · 15 validator tests
 --repeat-each=5 --workers=6 (browser tests) → 35 passed, 0 flaky
 ```
 
@@ -150,13 +150,24 @@ I temporarily corrupted the scenario data, ran the suite, then restored the file
 | Experiment | Change | Result |
 | --- | --- | --- |
 | Wrong status | TC-002 `To Do` → `Done` | ✘ `Task "Fix navigation bug" should appear exactly once in the "Done" column`: expected 1, received 0 |
-| Wrong tag | TC-001 `High Priority` → `Urgent` | ✘ `Tags on the "Implement user authentication" card should be exactly [Feature, Urgent]`, with a diff showing `"High Priority"` was received |
+| Wrong tag | TC-005 `High Priority` → `Urgent` | ✘ `Tags on the "Offline mode" card should be exactly [Feature, Urgent]`, with a diff showing `"High Priority"` was received |
+| Extra tag on card | TC-001 expects only `Feature` (card also has `High Priority`) | ✘ `Tags on the "Implement user authentication" card should be exactly [Feature]`, with a diff showing the extra `"High Priority"` |
 | Nonexistent task | TC-003 title → `Nonexistent task title` | ✘ `Task "Nonexistent task title" should appear exactly once in the "In Progress" column` |
+| Unknown project | TC-004 project → `Mobile App` | ✘ `Project "Mobile App" should be listed exactly once in the sidebar`: expected 1, received 0 |
 | Duplicate ID + bad status | TC-006 id → `TC-005`, TC-004 status → `Doing` | ✘ Collection fails before any browser launches, listing both problems; exit code 1 |
+| Duplicate ID + padded name | TC-006 id → `TC-005`, TC-003 task → `"Design system updates "` | ✘ Collection fails listing both problems; exit code 1 |
 | Missing credentials | `.env` removed | ✘ `Missing environment variable APP_USERNAME…` |
 | Scalability | Appended TC-007 (`API integration` / Review) to the JSON only | ✔ New test generated and passed with no code change |
 
 Every failing test attached a screenshot, video, trace (`npx playwright show-trace …`) and an error-context snapshot.
+
+## Known limitations
+
+- **Structural locators.** Columns, cards and tag chips have no ARIA role or `data-testid`. They are reached from their headings via the parent element, and tags via `card > div > span`. If the app wraps a heading in another element, these locators break loudly: the column or task resolves to 0 elements. They do not break silently, as the negative experiments confirm.
+- **Traces contain the password.** Playwright records typed values in traces, and CI uploads traces when a test fails. That's acceptable for the public demo credentials in the brief, but not for real secrets.
+- **The status list is fixed.** `TASK_STATUSES` mirrors the board's four columns. A scenario for a brand-new column needs that list updated too.
+- **Pre-selected project.** Web Application is open by default after login, so for TC-001 to TC-003 the project click is effectively a no-op. The header check still confirms the right project is open.
+- **CI is untested.** The GitHub Actions workflow has not run yet. It needs the `APP_USERNAME` and `APP_PASSWORD` secrets.
 
 ## Future improvements
 
