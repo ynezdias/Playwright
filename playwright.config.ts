@@ -30,6 +30,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
+    // Optional pause (ms) between browser actions, for demos: SLOW_MO=500. Off by default.
+    launchOptions: { slowMo: Number(process.env.SLOW_MO) || 0 },
   },
   projects: [
     {

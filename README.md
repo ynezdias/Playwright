@@ -151,6 +151,7 @@ stress run          →  35 / 35 passed at 6 workers × 5 repeats, 0 flaky
 | --- | --- |
 | `npm test` | Run everything, headless |
 | `npm run test:headed` | Watch it run in a real browser window |
+| `npm run test:demo` | One visible browser at a time; add `SLOW_MO=500` (ms) to slow each step |
 | `npm run test:ui` | Playwright's interactive UI mode |
 | `npm run test:debug` | Step through line by line with the Inspector |
 | `npm run test:report` | Open the latest HTML report |
@@ -167,6 +168,7 @@ Credentials never live in the code. Copy `.env.example` to `.env` (it's git-igno
 | `APP_USERNAME` | ✔ | From the evaluation brief |
 | `APP_PASSWORD` | ✔ | From the evaluation brief |
 | `BASE_URL` | – | Defaults to the demo app |
+| `SLOW_MO` | – | Milliseconds to pause between browser actions, handy for demos. Off by default |
 
 For GitHub Actions, add `APP_USERNAME` and `APP_PASSWORD` as repository secrets under **Settings → Secrets and variables → Actions**. On every push, the workflow installs dependencies, type-checks, runs the suite and uploads the HTML report. When something fails, it also uploads the screenshots, videos and traces.
 
